@@ -30,7 +30,16 @@ description: Use this skill when writing, reviewing, translating, or debugging A
 2. 如果用户给了错误码、规则名或日志，先读 `references/error-catalog.zh-CN.md`，用规则名或错误码定位原因。
 3. 如果用户要从 Python/C/C++/Java 思路转 ArkTS，读 `references/language-comparison.zh-CN.md`，先纠正语言心智模型再写代码。
 4. 写代码后，必须按 `references/self-review.zh-CN.md` 自检一次；如果发现违规，先修正再输出。
-5. 输出修复时说明：触发的 ArkTS 规则、错误原因、改法、改后的代码片段。
+5. 如果目标代码已经落在本地 `.ets/.ts` 文件中，优先运行快速扫描脚本：
+
+```bash
+python3 scripts/arkts_guard_check.py path/to/file.ets
+```
+
+6. 扫描脚本报出的每个 `error` 都要先修复；`warning` 要判断是否确实违反 ArkTS 静态类型或 ArkUI 心智。
+7. 输出修复时说明：触发的 ArkTS 规则、错误原因、改法、改后的代码片段。
+
+快速扫描脚本只覆盖 AI 高频错误模式，不能替代 DevEco Studio、ArkTSCheck 或真实 HarmonyOS SDK 编译。遇到具体系统 API、权限、设备能力或 API level 问题时，要明确标注未验证部分。
 
 ## 常用修复模板
 
@@ -94,6 +103,6 @@ let point: Point = { x: 1, y: 2 };
 ## 参考文件
 
 - `references/error-catalog.zh-CN.md`：ArkTS 官方适配规则压缩版，包含规则名、错误码、原因和修复方向。
-- `references/language-comparison.zh-CN.md`：ArkTS 与 Python、C、C++、C、Java 的关键差异和迁移心智模型。
+- `references/language-comparison.zh-CN.md`：ArkTS 与 Python、C、C++、Java 的关键差异和迁移心智模型。
 - `references/self-review.zh-CN.md`：AI 输出 ArkTS 前后的自检清单。
-
+- `scripts/arkts_guard_check.py`：本地 ArkTS/ETS 高频错误扫描脚本，用于输出前或提交前做快速防错。

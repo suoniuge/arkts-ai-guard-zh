@@ -37,6 +37,7 @@ required = [
     "references/error-catalog.zh-CN.md",
     "references/language-comparison.zh-CN.md",
     "references/self-review.zh-CN.md",
+    "scripts/arkts_guard_check.py",
     "agents/openai.yaml",
 ]
 missing = [path for path in required if not (root / path).exists()]
@@ -46,3 +47,25 @@ if missing:
 
 print("arkts-ai-guard-zh validation passed")
 PY
+
+python3 scripts/arkts_guard_check.py examples/bad-to-good.ets >/dev/null
+
+TMP_FILE="$(mktemp)"
+trap 'rm -f "$TMP_FILE"' EXIT
+python3 - "$TMP_FILE" <<'PY'
+from pathlib import Path
+import sys
+
+Path(sys.argv[1]).write_text(
+    "var value: any = 1\n"
+    "let model = {}\n"
+    "delete model.name\n"
+    "let view = <Text>Hello</Text>\n",
+    encoding="utf-8",
+)
+PY
+
+if python3 scripts/arkts_guard_check.py "$TMP_FILE" >/dev/null 2>&1; then
+    echo "arkts_guard_check.py: expected bad ArkTS sample to fail"
+    exit 1
+fi
