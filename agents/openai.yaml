@@ -1,0 +1,7 @@
+interface:
+  display_name: "ArkTS AI Guard 中文"
+  short_description: "减少 AI 生成 ArkTS 语法错误"
+  default_prompt: "Use $arkts-ai-guard-zh to write or repair HarmonyOS ArkTS code and explain the fixes in Chinese."
+policy:
+  allow_implicit_invocation: true
+
